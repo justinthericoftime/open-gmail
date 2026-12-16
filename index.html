@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Open in Gmail</title>
+<style>
+  body { font: 18px -apple-system, system-ui, sans-serif; margin: 0; min-height: 100vh;
+         display: flex; align-items: center; justify-content: center; background: #111; color: #eee; }
+  a { display: inline-block; padding: 16px 28px; border-radius: 12px; background: #1a73e8;
+      color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<a id="open" href="googlegmail://">Open in Gmail</a>
+<script>
+  // Everything after # stays on the phone: browsers never send it to the server.
+  // The page only ever opens the Gmail app; it cannot be pointed anywhere else.
+  var path = decodeURIComponent(location.hash.slice(1)).replace(/^\/+/, "");
+  var target = "googlegmail://" + path;
+  document.getElementById("open").href = target;
+  location.replace(target);
+</script>
+</body>
+</html>
