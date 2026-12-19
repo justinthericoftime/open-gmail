@@ -16,10 +16,24 @@
 <body>
 <a id="open" href="googlegmail://">Open in Gmail</a>
 <script>
-  // Everything after # stays on the phone: browsers never send it to the server.
-  // The page only ever opens the Gmail app; it cannot be pointed anywhere else.
+  // Everything after # stays on the device: browsers never send it to the server.
+  // The page only ever opens Gmail: the app on a phone or tablet, mail.google.com on a computer.
   var path = decodeURIComponent(location.hash.slice(1)).replace(/^\/+/, "");
   var target = "googlegmail://" + path;
+
+  // A computer has no Gmail app. For a conversation link, open the same conversation in the browser.
+  function webTarget(path) {
+    var m = /^conversation\/\?conversationID=thread-f:(\d{1,20})&account=([^&#\s]{3,254})$/.exec(path);
+    if (!m || typeof BigInt !== "function") return null;
+    var hex = BigInt(m[1]).toString(16);
+    if (hex.length > 16) return null;  // not a Gmail id
+    return "https://mail.google.com/mail/?authuser=" + encodeURIComponent(m[2]) + "#all/" + hex;
+  }
+  var handheld = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+                 /iPhone|iPad|iPod/.test(navigator.platform || "") ||
+                 (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!handheld) target = webTarget(path) || target;
+
   document.getElementById("open").href = target;
   location.replace(target);
 </script>
